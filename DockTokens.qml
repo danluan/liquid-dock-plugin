@@ -74,7 +74,7 @@ QtObject {
   readonly property int slotSize: 56
   readonly property real roundIconScale: 0.95     // round icons (Chrome) look bigger
   readonly property var roundIcons: ["google-chrome", "chromium", "firefox"]
-  readonly property real hoverScale: 1.2
+  readonly property real hoverScale: 1.85     // macOS-like peak size under the pointer
   readonly property real neighborScale: 1.06
   readonly property real pressScale: 0.94
   readonly property int thumbWidth: 240

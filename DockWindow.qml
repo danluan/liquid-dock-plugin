@@ -29,7 +29,7 @@ PanelWindow {
     indicators: window.dock ? window.dock.showIndicators : true
   }
   readonly property int iconSize: tk.iconSize                         // 40
-  readonly property real maxMag: tk.hoverScale                        // magnification is a transform only
+  readonly property real maxMag: tk.hoverScale
   readonly property int baseW: tk.slotSize + tk.dockGap - 2           // slot + gap
   readonly property int slotGap: baseW - iconSize
   readonly property int pad: tk.dockPadding - (baseW - tk.slotSize) / 2  // pill edge -> slot = dockPadding
@@ -41,8 +41,7 @@ PanelWindow {
   readonly property int restH: topPad + iconSize + dotZone            // fixed height: hover never resizes the dock
   readonly property int gap: tk.screenGap           // between pill and screen edge
   readonly property int radius: tk.radiusDock
-  // immediate neighbours grow only slightly
-  readonly property real falloffRadius: baseW * 1.6
+  readonly property real falloffRadius: baseW * 2.75 // how far the wave reaches on each side
   readonly property int dragThreshold: 6
   readonly property int removeDistance: 70          // drag this far above the pill to remove
 
@@ -183,8 +182,8 @@ PanelWindow {
       return
     }
     // Critically damped-ish exponential follow, frame-rate independent.
-    var kx = 1 - Math.exp(-dt / 0.022)
-    var ka = 1 - Math.exp(-dt / (amountTarget > amount ? 0.035 : 0.08))
+    var kx = 1 - Math.exp(-dt / 0.045)
+    var ka = 1 - Math.exp(-dt / (amountTarget > amount ? 0.07 : 0.11))
     smoothX += (pointerX - smoothX) * kx
     amount += (amountTarget - amount) * ka
     if (Math.abs(smoothX - pointerX) <= 0.05) smoothX = pointerX
@@ -209,9 +208,20 @@ PanelWindow {
     return 1 + (maxMag - 1) * amount * f
   }
 
-  // Magnification is a transform only: the dock never changes size.
-  function extraBefore(d) { return 0 }
-  readonly property real totalExtra: 0
+  function extraBefore(d) {
+    var s = 0
+    for (var i = 0; i < slots.length; i++) {
+      var o = slots[i]
+      if (o.disp < d - 0.01) s += o.extra
+    }
+    return s
+  }
+
+  readonly property real totalExtra: {
+    var s = 0
+    for (var i = 0; i < slots.length; i++) s += slots[i].extra
+    return s
+  }
 
   function displayIndexOf(i) {
     if (dragFrom >= 0 && dragTo >= 0) {
@@ -347,7 +357,9 @@ PanelWindow {
 
   mask: Region {
     item: window.contentShown ? hitBox : null
-    Region { item: window.shown && window.tucked ? edgeTrigger : null }
+    // kept while revealed too: otherwise the strip under the pill drops out of
+    // the mask, the pointer "leaves", and the dock hides and reappears in a loop
+    Region { item: window.shown ? edgeTrigger : null }
     Region { item: menu.visible ? menu : null }
     Region { item: preview.visible ? preview : null }
   }
@@ -402,7 +414,8 @@ PanelWindow {
   // Bottom-edge hot zone that brings a tucked dock back.
   Item {
     id: edgeTrigger
-    height: 4
+    // tucked: thin hot zone; revealed: fills the gap down to the pill
+    height: window.tucked ? 4 : window.gap + 1
     width: window.restW + 240
     x: Math.round((window.width - width) / 2)
     y: window.height - height
@@ -529,7 +542,7 @@ PanelWindow {
     default property alias content: iconHolder.data
     signal triggered(int button)
 
-    width: window.baseW
+    width: window.baseW + extra
     height: body.height
     x: window.pad + disp * window.baseW + window.sepAdj(disp) + window.extraBefore(disp)
     z: hovered ? 2 : 1
@@ -548,18 +561,17 @@ PanelWindow {
       Behavior on color { ColorAnimation { duration: window.tk.durationFast } }
     }
 
-    // Icon: fixed size; magnification and press are a scale from the bottom.
+    // Icon box: grows upward with magnification; press is a scale from the bottom.
     Item {
       id: iconHolder
-      width: window.iconSize
+      width: window.iconSize * slot.mag
       height: width
       anchors.horizontalCenter: parent.horizontalCenter
       y: parent.height - window.dotZone - height - slot.lift
       transformOrigin: Item.Bottom
-      // magnification is already smoothed per frame (step()); only the press animates here
       property real pressK: slot.pressed ? window.tk.pressScale : 1
       Behavior on pressK { NumberAnimation { duration: 80; easing.type: Easing.OutCubic } }
-      scale: slot.mag * pressK
+      scale: pressK
       opacity: slot.dragGhosted ? 0 : 1
     }
   }
