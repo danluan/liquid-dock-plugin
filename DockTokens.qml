@@ -10,7 +10,12 @@ QtObject {
   property string material: "liquid"
   property bool reduceTransparency: false
   property bool indicators: true
+  // Glass look, from the theme's Liquid Glass settings (defaults = stock look).
+  property real tintAlpha: 0.06
+  property real sheenScale: 1.0
+  property real rimScale: 1.0
   function a(alpha) { return reduceTransparency ? 1.0 : alpha }
+  function rimA(alpha) { return Math.min(1.0, alpha * rimScale) }
 
   // ── Material
   readonly property bool liquid: material === "liquid" && !reduceTransparency
@@ -19,7 +24,7 @@ QtObject {
   // liquid: a faint light tint over the blur plus a thread of dark for contrast
   readonly property color surfaceBase:   liquid ? Qt.rgba(1, 1, 1, 0.06)
                                                 : Qt.rgba(0x16 / 255, 0x16 / 255, 0x1A / 255, a(0.90))
-  readonly property color surfaceTint:   liquid ? Qt.rgba(0, 0, 0, 0.06) : "transparent"
+  readonly property color surfaceTint:   liquid ? Qt.rgba(0, 0, 0, tintAlpha) : "transparent"
   // popup: denser than the dock so it reads over busy dark windows
   readonly property color surfaceRaised: liquid ? Qt.rgba(0.08, 0.08, 0.10, 0.70)
                                                 : Qt.rgba(0x1E / 255, 0x1E / 255, 0x24 / 255, a(0.94))
@@ -29,10 +34,10 @@ QtObject {
   // ── Borders and highlights
   readonly property color borderSubtle:   Qt.rgba(1, 1, 1, 0.08)
   // specular rim (1px ring, vertical gradient)
-  readonly property color rimTop:    liquid ? Qt.rgba(1, 1, 1, 0.60) : borderSubtle
-  readonly property color rimMid:    liquid ? Qt.rgba(1, 1, 1, 0.12) : borderSubtle
-  readonly property color rimBottom: liquid ? Qt.rgba(1, 1, 1, 0.26) : borderSubtle
-  readonly property real sheen:      liquid ? 0.11 : 0.06   // inner top glow
+  readonly property color rimTop:    liquid ? Qt.rgba(1, 1, 1, rimA(0.60)) : borderSubtle
+  readonly property color rimMid:    liquid ? Qt.rgba(1, 1, 1, rimA(0.12)) : borderSubtle
+  readonly property color rimBottom: liquid ? Qt.rgba(1, 1, 1, rimA(0.26)) : borderSubtle
+  readonly property real sheen:      (liquid ? 0.11 : 0.06) * sheenScale   // inner top glow
   readonly property color highlightTop:   Qt.rgba(1, 1, 1, 0.06)   // inner light line at the top
   readonly property color borderInnerDark: Qt.rgba(0, 0, 0, 0.25)  // thickness at the bottom
 

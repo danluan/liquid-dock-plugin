@@ -36,11 +36,15 @@ Item {
   property var settings: ({})
   readonly property string mode: settings.mode === "always" ? "always" : "intellihide"
   readonly property bool intellihide: mode === "intellihide"
-  readonly property string material: settings.material === "solid" ? "solid" : "liquid"
+  // The Liquid Glass theme combo (danluan.liquid-glass) owns the material and
+  // the glass look when installed; otherwise this file's own keys apply.
+  Loader { id: glassLoader; source: Qt.resolvedUrl("../danluan.liquid-glass/GlassConfig.qml") }
+  readonly property var glass: glassLoader.item
+  readonly property string material: glass ? glass.material : (settings.material === "solid" ? "solid" : "liquid")
   readonly property bool showApps: settings.showApps !== false
   readonly property bool showTrash: settings.showTrash !== false
   readonly property bool showIndicators: settings.indicators !== false
-  readonly property bool reduceTransparency: settings.reduceTransparency === true
+  readonly property bool reduceTransparency: glass ? glass.reduceTransparency : settings.reduceTransparency === true
   readonly property var dockConfig: ({ pinned: Array.isArray(settings.pinned) ? settings.pinned : null })
   readonly property var defaultDockConfig: ({ pinned: defaultPins })
   readonly property string position: "bottom"

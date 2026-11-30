@@ -27,6 +27,9 @@ PanelWindow {
     material: window.dock ? window.dock.material : "liquid"
     reduceTransparency: window.dock ? window.dock.reduceTransparency : false
     indicators: window.dock ? window.dock.showIndicators : true
+    tintAlpha: window.dock && window.dock.glass ? window.dock.glass.dockTint : 0.06
+    sheenScale: window.dock && window.dock.glass ? window.dock.glass.sheen : 1.0
+    rimScale: window.dock && window.dock.glass ? window.dock.glass.rim : 1.0
   }
   readonly property int iconSize: tk.iconSize                         // 40
   readonly property real maxMag: tk.hoverScale
