@@ -346,7 +346,7 @@ PanelWindow {
   onShownChanged: if (!shown) { closeMenu(); cancelDrag(); revealed = false }
 
   // ------------------------------------------------------------ surface
-  visible: !remapGuard.remapping
+  visible: true
   color: "transparent"
   WlrLayershell.namespace: "omarchy-dock"
   WlrLayershell.layer: WlrLayer.Top
@@ -367,7 +367,6 @@ PanelWindow {
     Region { item: preview.visible ? preview : null }
   }
 
-  ScreenMoveRemap { id: remapGuard; window: window }
 
   HyprlandFocusGrab {
     active: window.menuOpen
